@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="te">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#0e0f12">
+  <meta name="description" content="Telugu-first AI Video Studio">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg">
+  <title>AI Video Studio</title>
+  <style>
+    :root{--bg:#0b0c10;--card:#15171d;--card2:#1d2028;--text:#f5f5f7;--muted:#a5a8b2;--accent:#8b5cf6;--accent2:#6d28d9;--border:#2a2d36}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Noto Sans Telugu",sans-serif}
+    header{padding:20px 18px 12px;position:sticky;top:0;background:rgba(11,12,16,.94);backdrop-filter:blur(12px);z-index:5}
+    h1{font-size:25px;margin:0}.sub{color:var(--muted);font-size:13px;margin-top:4px}
+    main{padding:12px 16px 90px;max-width:720px;margin:auto}.card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:16px;margin:12px 0}
+    .hero{background:linear-gradient(145deg,#21153c,#15171d 60%);border:1px solid #3a2b5a}
+    label{display:block;font-size:13px;color:var(--muted);margin:12px 0 7px}
+    textarea,input,select{width:100%;background:#0f1116;color:var(--text);border:1px solid var(--border);border-radius:12px;padding:13px;font:inherit;outline:none}
+    textarea:focus,input:focus{border-color:var(--accent)}
+    button{border:0;border-radius:12px;padding:12px 15px;background:var(--accent);color:#fff;font-weight:700;font-size:14px}
+    button.secondary{background:var(--card2);border:1px solid var(--border)}button:disabled{opacity:.5}
+    .row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1;min-width:100px}.chips button{min-width:70px}
+    .selected{outline:2px solid var(--accent)}.status{color:#c4b5fd;font-size:13px;line-height:1.5}
+    .preview{height:230px;border-radius:16px;background:radial-gradient(circle,#292c35,#101116 65%);display:grid;place-items:center;color:#777;margin-top:12px;overflow:hidden}
+    video{width:100%;height:100%;object-fit:contain}.bottom{position:fixed;bottom:0;left:0;right:0;background:#121318;border-top:1px solid var(--border);display:flex;justify-content:center;gap:4px;padding:8px 8px calc(8px + env(safe-area-inset-bottom));z-index:10}
+    .bottom button{background:transparent;color:var(--muted);flex:1}.bottom button.active{color:#fff;background:#242632}
+    .hidden{display:none}.small{font-size:12px;color:var(--muted)}.project{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  </style>
+</head>
+<body>
+<header><h1>✨ AI Video Studio</h1><div class="sub">Telugu-first • AI Video • Editor</div></header>
+
+<main>
+  <section id="home">
+    <div class="card hero">
+      <h2 style="margin-top:0">🤖 AI Video Generator</h2>
+      <p class="small">Text → cinematic video. Telugu prompts కూడా support చేస్తుంది.</p>
+      <button onclick="show('ai')">Create AI Video</button>
+    </div>
+    <div class="card">
+      <h3>Quick Tools</h3>
+      <div class="row">
+        <button class="secondary" onclick="show('editor')">✂️ Editor</button>
+        <button class="secondary" onclick="alert('Image-to-video UI is planned for V1.1')">🖼️ Image → Video</button>
+      </div>
+    </div>
+    <div class="card">
+      <h3>⚡ Example Prompt</h3>
+      <p>“తెలుగు పండుగ సందర్భంగా ఆలయంలో దీపాలు వెలిగే cinematic scene, realistic, dramatic camera movement, 4K look.”</p>
+    </div>
+  </section>
+
+  <section id="ai" class="hidden">
+    <div class="card">
+      <h2>🤖 AI Video Generator</h2>
+      <label>Prompt</label>
+      <textarea id="prompt" rows="6" placeholder="మీ వీడియో ఎలా ఉండాలో వివరించండి..."></textarea>
+      <label>Aspect Ratio</label>
+      <div class="row chips">
+        <button class="secondary selected" data-ratio="9:16" onclick="ratio(this)">9:16 Shorts</button>
+        <button class="secondary" data-ratio="16:9" onclick="ratio(this)">16:9 YouTube</button>
+      </div>
+      <label>Duration</label>
+      <div class="row chips">
+        <button class="secondary" data-sec="4" onclick="seconds(this)">4s</button>
+        <button class="secondary selected" data-sec="8" onclick="seconds(this)">8s</button>
+        <button class="secondary" data-sec="12" onclick="seconds(this)">12s</button>
+      </div>
+      <button id="generate" style="width:100%;margin-top:14px" onclick="generate()">✨ Generate AI Video</button>
+      <div id="status" class="status" style="margin-top:12px">Ready</div>
+      <div id="preview" class="preview">Generated video preview</div>
+    </div>
+  </section>
+
+  <section id="editor" class="hidden">
+    <div class="card">
+      <h2>✂️ Mobile Editor</h2>
+      <label>Choose a video</label>
+      <input type="file" id="videoFile" accept="video/*">
+      <div id="localPreview" class="preview">Select a video</div>
+      <label>Telugu / English text</label>
+      <textarea rows="3" placeholder="తెలుగు టెక్స్ట్ ఇక్కడ టైప్ చేయండి..."></textarea>
+      <div class="row">
+        <button class="secondary" onclick="alert('Trim timeline is planned for V1.1')">Trim</button>
+        <button class="secondary" onclick="alert('Text animation is planned for V1.1')">Text Animation</button>
+        <button class="secondary" onclick="alert('Music mixer is planned for V1.1')">Music</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="projects" class="hidden">
+    <div class="card"><h2>📁 Projects</h2><div id="projectList"></div></div>
+  </section>
+
+  <section id="settings" class="hidden">
+    <div class="card">
+      <h2>⚙️ Settings</h2>
+      <label>AI Backend HTTPS URL</label>
+      <input id="backend" placeholder="https://your-backend.example.com/">
+      <button style="margin-top:12px" onclick="saveSettings()">Save Backend</button>
+      <p class="small">API keyని ఇక్కడ పెట్టకండి. Backendలో మాత్రమే ఉంచాలి.</p>
+    </div>
+    <div class="card">
+      <h3>Install App</h3>
+      <p class="small">Chromeలో ఈ siteని open చేసి ⋮ → Add to Home screen / Install app ఎంచుకోండి.</p>
+      <button class="secondary" onclick="installApp()">Install</button>
+    </div>
+  </section>
+</main>
+
+<nav class="bottom">
+  <button id="n-home" class="active" onclick="show('home')">⌂<br>Home</button>
+  <button id="n-ai" onclick="show('ai')">✨<br>AI Video</button>
+  <button id="n-editor" onclick="show('editor')">✂️<br>Editor</button>
+  <button id="n-projects" onclick="show('projects')">📁<br>Projects</button>
+  <button id="n-settings" onclick="show('settings')">⚙️<br>Settings</button>
+</nav>
+
+<script>
+let ratioValue='9:16', secondsValue='8', deferredPrompt=null;
+const $=id=>document.getElementById(id);
+const backend=()=>localStorage.getItem('avs_backend')||'';
+
+function show(id){
+  ['home','ai','editor','projects','settings'].forEach(x=>$(x).classList.toggle('hidden',x!==id));
+  document.querySelectorAll('.bottom button').forEach(b=>b.classList.remove('active'));
+  const n=$('n-'+id); if(n)n.classList.add('active');
+  if(id==='projects')loadProjects();
+}
+function ratio(el){ratioValue=el.dataset.ratio;document.querySelectorAll('[data-ratio]').forEach(x=>x.classList.remove('selected'));el.classList.add('selected')}
+function seconds(el){secondsValue=el.dataset.sec;document.querySelectorAll('[data-sec]').forEach(x=>x.classList.remove('selected'));el.classList.add('selected')}
+function saveSettings(){let u=$('backend').value.trim().replace(/\/$/,'');localStorage.setItem('avs_backend',u);alert('Backend URL saved');}
+$('backend').value=backend();
+
+async function generate(){
+  const prompt=$('prompt').value.trim(), base=backend();
+  if(!prompt)return alert('Prompt enter చేయండి');
+  if(!base)return show('settings');
+  $('generate').disabled=true;$('status').textContent='Submitting...';
+  try{
+    const size=ratioValue==='9:16'?'720x1280':'1280x720';
+    const r=await fetch(base+'/videos',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt,model:'sora-2',seconds:secondsValue,size})});
+    if(!r.ok)throw new Error(await r.text());
+    const job=await r.json(); localStorage.setItem('avs_last_job',JSON.stringify(job));
+    let status=job.status, progress=job.progress||0;
+    while(status!=='completed'&&status!=='failed'){
+      await new Promise(x=>setTimeout(x,4000));
+      const q=await fetch(base+'/videos/'+job.id); if(!q.ok)throw new Error(await q.text());
+      const j=await q.json();status=j.status;progress=j.progress||0;
+      $('status').textContent='Generating: '+progress+'%';
+    }
+    if(status==='failed')throw new Error('Generation failed');
+    const url=base+'/videos/'+job.id+'/content';
+    $('preview').innerHTML='<video controls playsinline src="'+url+'"></video>';
+    saveProject(prompt,url);
+    $('status').textContent='Completed ✓';
+  }catch(e){$('status').textContent='Error: '+e.message}
+  finally{$('generate').disabled=false}
+}
+function saveProject(prompt,url){
+  const list=JSON.parse(localStorage.getItem('avs_projects')||'[]');
+  list.unshift({prompt,url,time:new Date().toLocaleString()});localStorage.setItem('avs_projects',JSON.stringify(list.slice(0,20)));
+}
+function loadProjects(){
+  const list=JSON.parse(localStorage.getItem('avs_projects')||'[]');
+  $('projectList').innerHTML=list.length?list.map((p,i)=>'<div class="card project"><div><b>'+escapeHtml(p.prompt.slice(0,50))+'</b><div class="small">'+escapeHtml(p.time)+'</div></div><button class="secondary" onclick="playProject('+i+')">Open</button></div>').join(''):'<p class="small">No projects yet.</p>';
+}
+function playProject(i){
+  const p=JSON.parse(localStorage.getItem('avs_projects')||'[]')[i]; if(!p)return;
+  show('ai');$('preview').innerHTML='<video controls playsinline src="'+p.url+'"></video>';$('status').textContent='Saved project';
+}
+function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e});
+async function installApp(){if(deferredPrompt){deferredPrompt.prompt();deferredPrompt=null}else alert('Chrome menu ⋮ → Add to Home screen / Install app ఎంచుకోండి')}
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
